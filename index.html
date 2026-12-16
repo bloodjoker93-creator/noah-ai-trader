@@ -17,6 +17,10 @@ const historyPanel=document.createElement('details');const historyTitle=document
 function recordTrade(previous,next,side,quote){return {...next,history:[{side,id:quote.id,at:Date.now(),price:quote.price,realized:next.realized-previous.realized},...(previous.history||[])].slice(0,100)};}
 function paperStats(history){const sells=(history||[]).filter(t=>t.side==='sell');return {count:sells.length,wins:sells.filter(t=>t.realized>0).length,net:sells.reduce((sum,t)=>sum+t.realized,0)};}
 const statsPanel=document.createElement('p');historyPanel.before(statsPanel);
+const csvButton=document.createElement('button');csvButton.textContent='模擬取引履歴 CSV出力';historyPanel.after(csvButton);
+function historyCSV(history){return ['timestamp,side,pair,reference_price_usd,realized_delta_usd',...(history||[]).map(t=>[new Date(t.at).toISOString(),t.side,t.id,t.price,t.realized].join(','))].join('\r\n');}
+csvButton.onclick=()=>{if(storageBlocked||!account){status.textContent='保存データ異常：出力停止';return;}try{const h=account.history||[];if(!h.every(t=>/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(t.id)&&Math.abs(t.at)<=8640000000000000))throw Error('履歴形式異常');const url=URL.createObjectURL(new Blob([historyCSV(h)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='noah-paper-history.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){status.textContent='CSV出力失敗：'+e.message;}};
+
 function renderStats(){if(!account){statsPanel.textContent='集計不可';return;}const s=paperStats(account.history);statsPanel.textContent='保存履歴内の決済 '+s.count+'件 / 勝率 '+(s.count?(100*s.wins/s.count).toFixed(1)+'%':'未計測')+' / 決済損益 $'+s.net.toFixed(2)+' / 累計確定損益率 '+(account.realized*2).toFixed(2)+'%（初期$50基準）';}
 
 function sampleEquity(s,e,at){if(!Number.isFinite(e)||e<0||!Number.isFinite(at))return s;const peak=Math.max(s.peak,e);return {peak,maxDrawdown:Math.max(s.maxDrawdown,peak?(peak-e)/peak:0),points:[...s.points,{at,e}].slice(-120)};}
