@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const equity=require('../paper-equity.js');
+const now=100000;
+const a={cash:45,realized:0,positions:[{id:'pair',qty:2}]};
+assert.equal(equity({cash:50,realized:0,positions:[]},{},now).equity,50);
+assert.equal(equity(a,{},now).buyBlocked,true);
+assert.equal(equity(a,{pair:{price:3,receivedAt:now-60001}},now).equity,null);
+assert.equal(equity(a,{pair:{price:3,receivedAt:now+1}},now).equity,null);
+assert.ok(Math.abs(equity(a,{pair:{price:3,receivedAt:now}},now).equity-(45+6*.993*.997))<1e-10);
+assert.equal(equity({...a,realized:-5},{pair:{price:3,receivedAt:now}},now).buyBlocked,true);
+assert.equal(equity({cash:45,realized:0,positions:[]},{},now).buyBlocked,true);
+assert.throws(()=>equity({...a,positions:[...a.positions,...a.positions]},{},now));
+console.log('8 equity regression checks passed');
