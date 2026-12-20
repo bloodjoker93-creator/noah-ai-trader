@@ -24,3 +24,12 @@ assert.throws(()=>quote(bought,'sell',q,now+60001));
 assert.throws(()=>quote(initial,'sell',q,now));
 assert.equal(equity({cash:45,realized:0,positions:[]},{},now).buyBlocked,true);
 console.log('12 paper lifecycle checks passed');
+
+const id2='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+const q2={...q,id:id2};
+assert.throws(()=>quote(bought,'buy',q2,now),/Equity safety stop/);
+assert.throws(()=>quote(bought,'buy',q2,now,{[id]:{...q,price:0.01}}),/Equity safety stop/);
+assert.throws(()=>quote(bought,'buy',q2,now,{[id]:{...q,receivedAt:now-60001}}),/Equity safety stop/);
+assert.equal(quote(bought,'buy',q2,now,{[id]:q}).positions.length,2);
+assert.throws(()=>quote({cash:45,realized:0,positions:[]},'buy',q2,now),/Equity safety stop/);
+console.log('5 equity execution checks passed');
