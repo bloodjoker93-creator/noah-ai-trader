@@ -1,5 +1,5 @@
 function paperQuote(state, side, quote, now=Date.now(), quotes={}) {
- if (!Number.isFinite(now) || !quote || !Number.isFinite(quote.receivedAt) || now-quote.receivedAt>60000 || now<quote.receivedAt) throw Error('Stale quote');
+ if (!Number.isFinite(now) || !quote || !Number.isFinite(quote.receivedAt) || now-quote.receivedAt>30000 || now<quote.receivedAt) throw Error('Stale quote');
  if (!['buy','sell'].includes(side) || typeof quote.id!=='string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(quote.id) || !Number.isFinite(quote.price) || quote.price<=0) throw Error('Invalid quote');
  if (!Array.isArray(quote.risk)) throw Error('Unknown risk');
  if (side==='buy') {
