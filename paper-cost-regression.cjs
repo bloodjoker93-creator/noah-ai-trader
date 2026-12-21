@@ -14,4 +14,15 @@ const even=trade(bought,'sell',id,1.0202107735803707,[]);
 near(even.realized,0);
 assert.throws(()=>trade(initial,'buy',id,1,['risk']));
 assert.throws(()=>trade({...initial,realized:-5},'buy',id,1,[]));
+
+// Additional rejection and exit checks.
+assert.throws(()=>trade(initial,'buy',id,0,[]));
+assert.throws(()=>trade(initial,'buy',id,NaN,[]));
+assert.throws(()=>trade(initial,'buy','invalid',1,[]));
+assert.throws(()=>trade(bought,'buy',id,1,[]));
+assert.throws(()=>trade({...initial,cash:4.99},'buy',id,1,[]));
+assert.throws(()=>trade(initial,'sell',id,1,[]));
+assert.throws(()=>trade(initial,'hold',id,1,[]));
+near(trade({...bought,realized:-5},'sell',id,1,['risk']).cash,sold.cash);
+
 console.log('Paper cost and safety regression passed');
