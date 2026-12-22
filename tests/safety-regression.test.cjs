@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const signal = require('../paper-signal.js');
+const equity = require('../paper-equity.js');
+const now=100000, a='A'.repeat(32), b='B'.repeat(32);
+const q=(id,age=0,price=1)=>({id,price,receivedAt:now-age,risk:[],score:90});
+const account={cash:50,realized:0,positions:[]};
+test('quote freshness boundary',()=>{assert.equal(signal(account,[q(a,30000)],now).side,'buy');assert.equal(signal(account,[q(a,30001)],now),null);assert.equal(signal(account,[q(a,-1)],now),null);});
+test('missing quote blocks buy but not valid exit',()=>{const x={cash:40,realized:0,positions:[{id:a,qty:5,cost:5},{id:b,qty:5,cost:5}]};assert.equal(signal(x,[q(b,0,.8)],now).quote.id,b);assert.equal(signal(x,[q(b)],now),null);assert.equal(equity(x,{[b]:q(b)},now).buyBlocked,true);});
+test('loss threshold blocks buy',()=>{assert.equal(signal({...account,cash:45},[q(a)],now),null);assert.equal(signal({...account,realized:-5},[q(a)],now),null);});
+test('duplicate quotes rejected',()=>assert.equal(signal(account,[q(a),q(a)],now),null));
