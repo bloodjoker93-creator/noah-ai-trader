@@ -11,4 +11,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/paper-lifecycle.test.cjs tests/paper-equity.test.cjs
+      - run: node --check paper-cost.js && node --check paper-preview.js
+      - run: node --test tests/paper-cost-regression.cjs tests/paper-lifecycle.test.cjs tests/paper-equity.test.cjs
