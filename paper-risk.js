@@ -4,7 +4,7 @@ function paperRisk(state, quotes, now = Date.now()) {
   let equity = state.cash;
   for (const p of state.positions) {
     const q = quotes && Object.hasOwn(quotes,p.id) ? quotes[p.id] : null;
-    if (!q || !Number.isFinite(q.price) || q.price <= 0 || !Number.isFinite(q.timestamp) || q.timestamp > now || now-q.timestamp > 60000 || !Number.isFinite(p.qty) || p.qty <= 0) return invalid();
+    if (!q || !Number.isFinite(q.price) || q.price <= 0 || !Number.isFinite(q.timestamp) || q.timestamp > now || now-q.timestamp > 30000 || !Number.isFinite(p.qty) || p.qty <= 0) return invalid();
     equity += p.qty*q.price*.993*.997;
   }
   if (!Number.isFinite(equity)) return invalid();
