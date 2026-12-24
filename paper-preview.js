@@ -8,4 +8,4 @@ else throw Error('Invalid side');return s;
 }
 if(typeof module!=='undefined')module.exports=paperTrade;
 
-function recordCost(s,side,id,t){if(!Array.isArray(s.costHistory))s.costHistory=[];s.costHistory.push({side,id,fee:t.fee,slippage:t.slippage,totalCost:t.totalCost,executionPrice:t.executionPrice,qty:t.qty});s.costHistory=s.costHistory.slice(-1000);}
+function recordCost(s,side,id,t){if(!Array.isArray(s.costHistory))s.costHistory=[];s.costHistory.push({timestamp:new Date().toISOString(),side,id,fee:t.fee,slippage:t.slippage,totalCost:t.totalCost,executionPrice:t.executionPrice,qty:t.qty});s.costHistory=s.costHistory.slice(-1000);}
