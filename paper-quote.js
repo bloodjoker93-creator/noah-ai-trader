@@ -6,6 +6,7 @@ function paperQuote(state, side, quote, now=Date.now(), quotes={}) {
   const evaluate=typeof module!=='undefined'&&module.exports?require('./paper-equity.js'):paperEquity;
   if(evaluate(state,quotes,now).buyBlocked) throw Error('Equity safety stop');
  }
- return paperTrade(state,side,quote.id,quote.price,quote.risk);
+ const trade=typeof module!=='undefined'&&module.exports?require('./paper-preview.js'):paperTrade;
+ return trade(state,side,quote.id,quote.price,quote.risk);
 }
 if(typeof module!=='undefined')module.exports=paperQuote;
