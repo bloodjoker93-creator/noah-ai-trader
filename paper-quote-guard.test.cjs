@@ -1,0 +1,10 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {checkQuote} = require('./paper-quote-guard.cjs');
+const q = {price:2, observedAt:1000, now:31000};
+test('fresh boundary accepted',()=>assert.equal(checkQuote(q).ok,true));
+test('stale rejected',()=>assert.equal(checkQuote({...q,now:31001}).reason,'stale-quote'));
+test('future rejected',()=>assert.equal(checkQuote({...q,now:999}).ok,false));
+test('invalid prices rejected',()=>{for(const price of [0,-1,NaN,Infinity,'2',null]) assert.equal(checkQuote({...q,price}).ok,false)});
+test('missing time rejected',()=>assert.equal(checkQuote({price:2}).ok,false));
+test('invalid age rejected',()=>assert.equal(checkQuote({...q,maxAgeMs:0}).ok,false));
