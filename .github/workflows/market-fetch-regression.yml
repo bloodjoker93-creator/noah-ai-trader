@@ -1,0 +1,24 @@
+name: Market fetch regression
+on:
+  push:
+    paths:
+      - index.html
+      - market-fetch.test.cjs
+      - .github/workflows/market-fetch-regression.yml
+  pull_request:
+    paths:
+      - index.html
+      - market-fetch.test.cjs
+      - .github/workflows/market-fetch-regression.yml
+permissions:
+  contents: read
+jobs:
+  market-fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test market-fetch.test.cjs
